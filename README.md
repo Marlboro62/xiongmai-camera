@@ -92,4 +92,4 @@ Ouvrez une [issue GitHub](https://github.com/Marlboro62/xiongmai-camera/issues),
 
 ## Licence
 
-MIT. Projet indépendant, sans lien avec Hangzhou Xiongmai Technology. XiongMai, XMEye et NetSurveillance sont des marques de leurs propriétaires.
+Conditions d'utilisation décrites dans [LICENSE](LICENSE) (versions publiées avant le 12/12/2026 : MIT). Projet indépendant, sans lien avec Hangzhou Xiongmai Technology. XiongMai, XMEye et NetSurveillance sont des marques de leurs propriétaires.
