@@ -11,8 +11,8 @@ body:
   - type: input
     id: element
     attributes:
-      label: Carte ou partie concernée
-      description: Le nom de la carte, de la page ou de l'option.
+      label: Partie concernée
+      description: Le nom de la page ou du réglage.
       placeholder: "ex. : page Détection de mouvement, mise à l'heure"
     validations:
       required: true
@@ -21,7 +21,7 @@ body:
     attributes:
       label: Version
       description: Visible en haut de la page de l'application ou dans Paramètres › Applications.
-      placeholder: "ex. : 0.1.0"
+      placeholder: "ex. : 3.0.0-beta.1"
     validations:
       required: true
   - type: input
@@ -45,7 +45,7 @@ body:
     id: config
     attributes:
       label: Configuration
-      description: Le YAML de la carte , sans données personnelles.
+      description: La configuration YAML de l'application, sans données personnelles.
       render: yaml
   - type: textarea
     id: captures

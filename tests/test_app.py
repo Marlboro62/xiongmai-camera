@@ -115,6 +115,16 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("General.General", d["sections"])
         self.assertIn("Inexistant", d["errors"])
 
+    async def test_backups(self):
+        import server
+        first = server.save_backup("palier", "Essai", {"a": 1})
+        second = server.save_backup("palier", "Essai", {"a": 2})  # même seconde : rien n'est écrasé
+        self.assertEqual(server.list_backups("palier", "Essai"), [second, first])
+        server.save_backup_once("palier", "Essai", {"a": 1})  # déjà gardé
+        self.assertEqual(len(server.list_backups("palier", "Essai")), 2)
+        server.save_backup_once("palier", "Essai", {"a": 3})
+        self.assertEqual(len(server.list_backups("palier", "Essai")), 3)
+
     async def test_detection_grid_and_snapshot(self):
         st, d = await http(self.port, "GET", "/api/palier/config/Detect.MotionDetect")
         self.assertEqual(st, 200)

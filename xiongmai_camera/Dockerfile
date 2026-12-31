@@ -1,4 +1,4 @@
-ARG BUILD_FROM=alpine:3.20
+ARG BUILD_FROM=alpine:3.24
 FROM ${BUILD_FROM}
 
 # Python seul (bibliothèque standard) et les fuseaux horaires pour l'heure de Home Assistant

@@ -4,39 +4,43 @@
 (() => {
 "use strict";
 
-/* -------------------------------------------------------------- sections */
-const SECTIONS = [
-  ["Image", [
-    ["Camera.Param", "Exposition, jour / nuit, infrarouge", "Mode jour / nuit, coupe-infrarouge, exposition, gain, miroir et retournement de l'image."],
-    ["Camera.ParamEx", "Image (avancé)", "Contre-jour, mode couloir, réduction de surexposition, style d'image."],
-    ["AVEnc.VideoColor", "Couleurs", "Luminosité, contraste, saturation, teinte, netteté (par plage horaire)."],
-  ]],
-  ["Vidéo", [
-    ["Simplify.Encode", "Encodage", "Flux principal et secondaire : codec, résolution, images par seconde, débit."],
-    ["AVEnc.VideoWidget", "Textes à l'écran (OSD)", "Nom de la caméra et horodatage incrustés dans l'image."],
-  ]],
-  ["Détection", [
-    ["Detect.MotionDetect", "Détection de mouvement", "Activation, sensibilité, zones, actions (message, enregistrement, photo)."],
-    ["Detect.BlindDetect", "Caméra masquée", "Alerte si l'objectif est caché."],
-    ["Detect.LossDetect", "Perte vidéo", "Alerte si l'image est perdue."],
-  ]],
-  ["Alarmes", [
-    ["Alarm.AlarmIn", "Entrées d'alarme", "Contacts branchés sur la caméra."],
-    ["Alarm.AlarmOut", "Sortie d'alarme", "Relais de sortie de la caméra."],
-  ]],
-  ["Réseau", [
-    ["NetWork.NetCommon", "Réseau", "Adresse IP, masque, passerelle, ports. Attention : une erreur peut rendre la caméra injoignable."],
-    ["NetWork.NetDHCP", "DHCP", "Adresse automatique ou fixe."],
-    ["NetWork.NetDNS", "DNS", "Serveurs de noms."],
-    ["NetWork.NetNTP", "Heure par Internet (NTP)", "Serveur de temps, fuseau, fréquence de mise à l'heure."],
-    ["NetWork.RTSP", "RTSP", "Flux vidéo RTSP (port 554 par défaut)."],
-    ["NetWork.Nat", "Cloud XMEye", "Connexion au cloud du fabricant (XMEye). À désactiver si la caméra n'a pas accès à Internet."],
-  ]],
-  ["Système", [
-    ["General.General", "Général", "Nom de l'appareil, déconnexion automatique, écrasement des enregistrements."],
-    ["General.Location", "Langue, date et heure d'été", "Format de date et d'heure, heure d'été, standard vidéo."],
-  ]],
+/* ----------------------------------------------------------------- menus */
+// Un menu réunit des pages ; le même plan sert au menu du haut et au menu de gauche (comme dans Linky TIC 3).
+// Une page avec « section » est un formulaire construit à partir de cette section du firmware ; sinon « vue » la dessine.
+const MENUS = [
+  { id: "accueil", nom: "Accueil", ic: "accueil", pages: [
+    { id: "accueil", nom: "Accueil", ic: "accueil", vue: "info", aide: "L'état de la caméra, son heure et les actions courantes." }] },
+  { id: "image", nom: "Image", ic: "image", pages: [
+    { id: "exposition", nom: "Exposition, jour / nuit", ic: "soleil", section: "Camera.Param", aide: "Mode jour / nuit, coupe-infrarouge, exposition, gain, miroir et retournement de l'image." },
+    { id: "couleurs", nom: "Couleurs", ic: "couleurs", section: "AVEnc.VideoColor", aide: "Luminosité, contraste, saturation, teinte, netteté (par plage horaire)." },
+    { id: "image-avancee", nom: "Avancé", ic: "config", section: "Camera.ParamEx", aide: "Contre-jour, mode couloir, réduction de surexposition, style d'image." }] },
+  { id: "video", nom: "Vidéo", ic: "video", pages: [
+    { id: "flux", nom: "Flux et accès", ic: "video", vue: "access", aide: "Aperçu en direct, adresses des flux vidéo (RTSP, HTTP, ONVIF) et test de chaque accès." },
+    { id: "encodage", nom: "Encodage", ic: "comparatif", section: "Simplify.Encode", aide: "Flux principal et secondaire : codec, résolution, images par seconde, débit." },
+    { id: "textes", nom: "Textes à l'écran", ic: "texte", section: "AVEnc.VideoWidget", aide: "Nom de la caméra et horodatage incrustés dans l'image." }] },
+  { id: "detection", nom: "Détection", ic: "mouvement", pages: [
+    { id: "mouvement", nom: "Mouvement", ic: "mouvement", section: "Detect.MotionDetect", aide: "Activation, sensibilité, zones, actions (message, enregistrement, photo)." },
+    { id: "camera-masquee", nom: "Caméra masquée", ic: "masque", section: "Detect.BlindDetect", aide: "Alerte si l'objectif est caché." },
+    { id: "perte-video", nom: "Perte vidéo", ic: "video", section: "Detect.LossDetect", aide: "Alerte si l'image est perdue." },
+    { id: "entrees-alarme", nom: "Entrées d'alarme", ic: "cloche", section: "Alarm.AlarmIn", aide: "Contacts branchés sur la caméra." },
+    { id: "sortie-alarme", nom: "Sortie d'alarme", ic: "cloche", section: "Alarm.AlarmOut", aide: "Relais de sortie de la caméra." }] },
+  { id: "reseau", nom: "Réseau", ic: "reseau", pages: [
+    { id: "adresse", nom: "Adresse et ports", ic: "reseau", section: "NetWork.NetCommon", aide: "Adresse IP, masque, passerelle, ports. Attention : une erreur peut rendre la caméra injoignable." },
+    { id: "dhcp", nom: "DHCP", ic: "reseau", section: "NetWork.NetDHCP", aide: "Adresse automatique ou fixe." },
+    { id: "dns", nom: "DNS", ic: "jours", section: "NetWork.NetDNS", aide: "Serveurs de noms." },
+    { id: "rtsp", nom: "RTSP", ic: "video", section: "NetWork.RTSP", aide: "Flux vidéo RTSP (port 554 par défaut)." },
+    { id: "cloud", nom: "Cloud XMEye", ic: "nuage", section: "NetWork.Nat", aide: "Connexion au cloud du fabricant (XMEye). À désactiver si la caméra n'a pas accès à Internet." }] },
+  { id: "systeme", nom: "Système", ic: "horloge", pages: [
+    { id: "general", nom: "Général", ic: "etat", section: "General.General", aide: "Nom de l'appareil, déconnexion automatique, écrasement des enregistrements." },
+    { id: "date", nom: "Langue, date et heure d'été", ic: "horloge", section: "General.Location", aide: "Format de date et d'heure, heure d'été, standard vidéo." },
+    { id: "ntp", nom: "Heure par Internet (NTP)", ic: "reseau", section: "NetWork.NetNTP", aide: "Serveur de temps, fuseau, fréquence de mise à l'heure." }] },
+  { id: "reglages", nom: "Réglages", ic: "config", admin: true, pages: [
+    { id: "mqtt", nom: "Entités (MQTT)", ic: "mqtt", vue: "mqtt", aide: "Un appareil par caméra dans Home Assistant : détection, sensibilité, mode jour / nuit, miroir, cloud, redémarrage, mise à l'heure. Il faut l'intégration MQTT." },
+    { id: "json", nom: "Éditeur JSON", ic: "json", vue: "raw", aide: "Lire et écrire n'importe quelle section du firmware par son nom." },
+    { id: "aide", nom: "Aide", ic: "aide", vue: "aide", aide: "Signaler un problème, lire la documentation." }] },
 ];
+const PAGES = MENUS.flatMap((m) => m.pages.map((p) => Object.assign(p, { menu: m })));
+const SECTIONS = PAGES.filter((p) => p.section).map((p) => p.section);
 const RISKY = /^NetWork\.(NetCommon|NetDHCP|NetDNS)$/;
 
 /* ---------------------------------------------------------------- libellés */
@@ -255,21 +259,51 @@ async function api(path, opts = {}) {
 }
 
 /* ------------------------------------------------------------------ état */
-const S = { sys: {}, cams: [], cam: null, page: "info", name: null, value: null, orig: null, backups: [] };
+const S = { sys: {}, cams: [], cam: null, page: "info", name: null, value: null, orig: null, backups: [], tour: 0 };
+const VERSION = document.body.dataset.version;
+const icone = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const garder = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* stockage refusé par le navigateur */ } };
 
-function nav() {
-  const items = [`<div class="grp">Caméra</div><button data-page="info">Infos et actions</button><button data-page="access">Flux et accès</button>`];
-  for (const [grp, list] of SECTIONS) {
-    items.push(`<div class="grp">${esc(grp)}</div>`);
-    for (const [name, title] of list) items.push(`<button data-page="section" data-name="${esc(name)}">${esc(title)}</button>`);
-  }
-  items.push(`<div class="grp">Home Assistant</div><button data-page="mqtt">Entités (MQTT)</button>`);
-  items.push(`<div class="grp">Avancé</div><button data-page="raw">Éditeur JSON</button>`);
-  $("#nav").innerHTML = items.join("");
-  mark();
+/* ------------------------------------------------------------ navigation */
+let PAGE = PAGES[0];
+const ALERTES = {};   // identifiant de page → [texte, "rouge" ou "jaune"]
+const DERNIERE = {};  // dernière page vue de chaque menu : on y revient en rouvrant le menu
+const boutonPage = (p, avecIcone) => `<button type="button" data-page="${p.id}"${p === PAGE ? ' class="actif" aria-current="page"' : ""}>${avecIcone ? icone(p.ic) : ""}<span>${esc(p.nom)}</span></button>`;
+function dessinerMenus() {
+  const M = PAGE.menu, cote = $("#nav-cote"), mobile = $("#nav-mobile");
+  $("#nav-haut").innerHTML = MENUS.map((m) => `<button type="button" data-menu="${m.id}" class="${m === M ? "actif" : ""}${m.admin ? " admin" : ""}"${m === M ? ' aria-current="true"' : ""}>${icone(m.ic)}<span>${m.nom}</span></button>`).join("");
+  $("#nav-pages").innerHTML = M.pages.map((p) => boutonPage(p)).join("");
+  $("#nav-pages").hidden = M.pages.length < 2;
+  cote.innerHTML = MENUS.map((m) => `<div>${m.pages.length > 1 ? `<div class="groupe">${m.nom}</div>` : ""}${m.pages.map((p) => boutonPage(p, true)).join("")}</div>`).join("");
+  cote.classList.remove("ouvert"); mobile.setAttribute("aria-expanded", "false");
+  mobile.innerHTML = `${icone("jours")}<span>${M.pages.length > 1 ? `${M.nom} › ` : ""}<b>${esc(PAGE.nom)}</b></span>${icone("bas")}`;
+  const actif = $("#nav-pages .actif");
+  if (actif) $("#nav-pages").scrollLeft = actif.offsetLeft - 60;  // téléphone : l'onglet ouvert reste visible
+  pointsAlerte();
 }
-function mark() { for (const b of $("#nav").querySelectorAll("button")) b.classList.toggle("on", b.dataset.page === S.page && (b.dataset.page !== "section" || b.dataset.name === S.name)); }
-function sectionMeta(name) { for (const [, list] of SECTIONS) for (const s of list) if (s[0] === name) return s; return [name, name, ""]; }
+/** Points de couleur sur les menus : caméra injoignable, broker MQTT en erreur. */
+function pointsAlerte() {
+  const poser = (b, l) => {
+    if (l.length) { b.dataset.alerte = l.some(([, n]) => n === "rouge") ? "rouge" : "jaune"; b.title = l.map(([t]) => t).join(" · "); } else { delete b.dataset.alerte; b.title = ""; }
+  };
+  for (const b of document.querySelectorAll("#nav-cote [data-page], #nav-pages [data-page]")) poser(b, [ALERTES[b.dataset.page]].filter(Boolean));
+  for (const m of MENUS) poser($(`#nav-haut [data-menu="${m.id}"]`), m.pages.map((p) => ALERTES[p.id]).filter(Boolean));
+  poser($("#nav-mobile"), Object.values(ALERTES).filter(Boolean));
+}
+async function surveiller() {
+  const cam = S.cam, etat = $("#p-etat");
+  if (cam) {
+    let ok = true, err = "";
+    try { await api(`api/${cam.id}/info`); } catch (e) { ok = false; err = e.message; }
+    if (S.cam !== cam) return;
+    etat.hidden = false; etat.classList.toggle("ko", !ok); etat.title = err;
+    etat.lastElementChild.textContent = ok ? "En ligne" : "Injoignable";
+    ALERTES.accueil = ok ? null : ["Caméra injoignable", "rouge"];
+  }
+  try { const { state } = await api("api/mqtt"); ALERTES.mqtt = state.status === "error" ? [`MQTT : ${state.message}`, "jaune"] : null; } catch (e) { /* au prochain passage */ }
+  pointsAlerte();
+}
+const sectionMeta = (name) => { const p = PAGES.find((x) => x.section === name); return [name, p?.nom || name, p?.aide || ""]; };
 
 /* ------------------------------------------------------- page « infos » */
 const INFO_L = { HardWare: "Matériel", SoftWareVersion: "Version du firmware", BuildTime: "Date du firmware", SerialNo: "Numéro de série", VideoInChannel: "Entrées vidéo",
@@ -287,29 +321,30 @@ function infoValue(k, v) {
 }
 async function pageInfo() {
   const m = $("#main");
-  m.innerHTML = `<h2>Infos et actions</h2><p class="muted">${esc(S.cam?.name || "")} · ${esc(S.cam?.host || "")}:${esc(S.cam?.port || "")}</p><p class="muted">Lecture…</p>`;
+  const tour = S.tour;
+  m.innerHTML = `<p class="muted">Lecture…</p>`;
   try {
     const d = await api(`api/${S.cam.id}/info`);
+    if (tour !== S.tour) return;  // une autre page a été ouverte entre-temps
     const rows = Object.entries(d.info).map(([k, v]) => {
       const val = infoValue(k, v);
       // numéro de série masqué par défaut (à ne pas publier sur une capture)
       const cell = k === "SerialNo" ? `<button type="button" class="btn small" data-reveal="${esc(val)}">Afficher (à ne pas publier)</button>` : esc(val);
       return `<tr><td>${esc(INFO_L[k] || k)}</td><td>${cell}</td></tr>`;
     }).join("");
-    m.innerHTML = `<h2>Infos et actions</h2><p class="muted">${esc(S.cam.name)} · ${esc(S.cam.host)}:${esc(S.cam.port)}</p>
-      <h3>Heure</h3>
+    m.innerHTML = `<div class="carte"><h3>Heure</h3>
       <table class="kv"><tr><td>Heure de la caméra</td><td>${esc(d.time || "—")}</td></tr><tr><td>Heure de Home Assistant</td><td>${d.ha_time_ok === false ? `<span class="muted">indisponible (heure UTC du conteneur : ${esc(d.ha_time)})</span>` : esc(d.ha_time)}</td></tr></table>
-      <div class="bar"><button class="btn primary" id="sync"${d.ha_time_ok === false ? " disabled" : ""}>Mettre la caméra à l'heure de Home Assistant</button></div>
-      <h3>Actions</h3>
+      <div class="bar"><button class="btn primary" id="sync"${d.ha_time_ok === false ? " disabled" : ""}>Mettre la caméra à l'heure de Home Assistant</button></div></div>
+      <div class="carte"><h3>Actions</h3>
       <div class="bar"><button class="btn" id="export">Exporter toute la configuration (JSON)</button><button class="btn danger" id="reboot">Redémarrer la caméra</button></div>
       <div class="bar"><button class="btn" id="untranslated">Lister les réglages sans nom français</button></div>
       <div id="untr"></div>
-      <p class="muted">L'export garde une copie complète des réglages, à conserver avant de gros changements.</p>
-      <h3>Système</h3><table class="kv">${rows}</table>`;
+      <p class="muted">L'export garde une copie complète des réglages, à conserver avant de gros changements.</p></div>
+      <div class="carte"><h3>${esc(S.cam.name)} · ${esc(S.cam.host)}:${esc(S.cam.port)}</h3><table class="kv">${rows}</table></div>`;
     $("#sync").onclick = async () => { try { const r = await api(`api/${S.cam.id}/time`, { method: "POST" }); toast(`Caméra mise à l'heure : ${r.time}`); pageInfo(); } catch (e) { toast(e.message, true); } };
     $("#untranslated").onclick = listUntranslated;
     for (const b of m.querySelectorAll("[data-reveal]")) b.onclick = () => { b.replaceWith(document.createTextNode(b.dataset.reveal)); };
-    $("#export").onclick = () => { const names = SECTIONS.flatMap(([, l]) => l.map((s) => s[0])).join(","); window.location.href = `api/${S.cam.id}/export?names=${encodeURIComponent(names)}`; };
+    $("#export").onclick = () => { const names = SECTIONS.join(","); window.location.href = `api/${S.cam.id}/export?names=${encodeURIComponent(names)}`; };
     let armed = null;
     $("#reboot").onclick = async (ev) => {
       const b = ev.currentTarget;
@@ -318,7 +353,8 @@ async function pageInfo() {
       try { await api(`api/${S.cam.id}/reboot`, { method: "POST" }); toast("Redémarrage demandé : la caméra revient dans une minute environ."); } catch (e) { toast(e.message, true); }
     };
   } catch (e) {
-    m.innerHTML = `<h2>Infos et actions</h2><div class="note bad"><b>Caméra injoignable</b><br>${esc(e.message)}</div>
+    if (tour !== S.tour) return;
+    m.innerHTML = `<div class="note bad"><b>Caméra injoignable</b><br>${esc(e.message)}</div>
       <p class="muted">Vérifiez l'adresse, le port (34567), l'utilisateur et le mot de passe dans l'onglet Configuration de l'application.</p>`;
   }
 }
@@ -625,16 +661,16 @@ function readForm() {
 }
 
 async function pageSection(name, preset = null, note = "") {
-  const [, title, desc] = sectionMeta(name);
+  const [, title] = sectionMeta(name), tour = S.tour;
   const m = $("#main");
-  m.innerHTML = `<h2>${esc(title)}</h2><p class="muted">${esc(desc)}</p><p class="muted">Lecture…</p>`;
+  m.innerHTML = `<p class="muted">Lecture…</p>`;
   try {
     const d = await api(`api/${S.cam.id}/config/${encodeURIComponent(name)}`);
     if (!S.sys[S.cam.id]) { try { S.sys[S.cam.id] = (await api(`api/${S.cam.id}/info`)).info; } catch (e) { S.sys[S.cam.id] = {}; } }
+    if (tour !== S.tour) return;  // une autre page a été ouverte entre-temps
     S.name = name; S.orig = d.value; S.value = preset ?? d.value; S.backups = d.backups || []; S.grid = d.grid || null; S.langs = d.languages || null;
     const opts = S.backups.map((b) => `<option value="${esc(b)}">${esc(b.replace("_", " à ").replace(/-(\d\d)-(\d\d)$/, " h $1 min $2"))}</option>`).join("");
-    m.innerHTML = `<h2>${esc(title)}</h2><p class="muted">${esc(desc)} · <code>${esc(name)}</code></p>
-      ${RISKY.test(name) ? `<div class="note warn"><b>Réglage sensible</b> : une erreur d'adresse ou de port peut rendre la caméra injoignable. Notez les valeurs actuelles, ou exportez la configuration avant de modifier.</div>` : ""}
+    m.innerHTML = `${RISKY.test(name) ? `<div class="note warn"><b>Réglage sensible</b> : une erreur d'adresse ou de port peut rendre la caméra injoignable. Notez les valeurs actuelles, ou exportez la configuration avant de modifier.</div>` : ""}
       ${note ? `<div class="note">${note}</div>` : ""}
       <div class="bar"><button class="btn primary" id="save">Enregistrer sur la caméra</button><button class="btn" id="reload">Annuler les modifications</button>
         <button class="btn" id="defaults">Charger les valeurs d'usine</button>
@@ -642,7 +678,8 @@ async function pageSection(name, preset = null, note = "") {
       <form id="form" onsubmit="return false">${S.value && typeof S.value === "object" ? group(title, S.value, "v", true) : field(name, S.value, "v")}</form>`;
     wireForm();
   } catch (e) {
-    m.innerHTML = `<h2>${esc(title)}</h2><div class="note bad"><b>Lecture impossible</b><br>${esc(e.message)}</div><p class="muted">Cette caméra ne propose peut-être pas ce réglage.</p>`;
+    if (tour !== S.tour) return;
+    m.innerHTML = `<div class="note bad"><b>Lecture impossible</b><br>${esc(e.message)}</div><p class="muted">Cette caméra ne propose peut-être pas ce réglage.</p>`;
   }
 }
 
@@ -708,8 +745,8 @@ async function save(value = null, name = S.name) {
     if (r.ignored?.length) {
       const names = r.ignored.map((p) => { const k = p.split(".").pop().replace(/\[\d+\]/g, ""); return L[k]?.[0] || k; });
       toast(`La caméra a refusé ou ignoré : ${[...new Set(names)].join(", ")}. Ce réglage n'est peut-être pas pris en charge par ce modèle, ou demande un redémarrage.`, true);
-    } else toast(r.restart ? "Enregistré. La caméra doit redémarrer pour appliquer ce réglage (Infos et actions › Redémarrer)." : "Enregistré sur la caméra (l'ancienne valeur est sauvegardée).");
-    if (value === null) pageSection(name);
+    } else toast(r.restart ? "Enregistré. La caméra doit redémarrer pour appliquer ce réglage (Accueil › Redémarrer la caméra)." : "Enregistré sur la caméra (l'ancienne valeur est sauvegardée).");
+    if (value === null && S.name === name) pageSection(name);
   } catch (e) { toast(e.message, true); }
 }
 
@@ -718,7 +755,7 @@ async function listUntranslated() {
   const out = $("#untr");
   out.innerHTML = `<p class="muted">Lecture de toutes les sections…</p>`;
   const lines = [];
-  for (const [, list] of SECTIONS) for (const [name] of list) {
+  for (const name of SECTIONS) {
     let value;
     try { value = (await api(`api/${S.cam.id}/config/${encodeURIComponent(name)}`)).value; } catch (e) { continue; }
     const missing = new Set();
@@ -740,14 +777,15 @@ const MQTT_STATE = { connected: ["ok", "Connecté"], connecting: ["", "Connexion
 let mqttT = null;
 async function pageMqtt() {
   const m = $("#main");
+  const tour = S.tour;
   clearTimeout(mqttT);
-  m.innerHTML = `<h2>Entités Home Assistant (MQTT)</h2><p class="muted">Lecture…</p>`;
+  m.innerHTML = `<p class="muted">Lecture…</p>`;
   let d;
-  try { d = await api("api/mqtt"); } catch (e) { m.innerHTML = `<h2>Entités Home Assistant (MQTT)</h2><div class="note bad">${esc(e.message)}</div>`; return; }
+  try { d = await api("api/mqtt"); } catch (e) { if (tour === S.tour) m.innerHTML = `<div class="note bad">${esc(e.message)}</div>`; return; }
+  if (tour !== S.tour) return;
   const sw = (id, on) => `<label class="sw"><input type="checkbox" id="${id}" ${on ? "checked" : ""}><span></span></label>`;
   const row = (label, hint, ctrl, tip = "") => `<div class="row"><label><b>${label}${tip ? `<button type="button" class="info" aria-expanded="false" title="Explication">i</button>` : ""}</b>${hint ? `<small>${hint}</small>` : ""}${tip ? `<span class="tip" hidden>${esc(tip)}</span>` : ""}</label>${ctrl}</div>`;
-  m.innerHTML = `<h2>Entités Home Assistant (MQTT)</h2>
-    <p class="muted">Crée un appareil par caméra dans Home Assistant : détection, sensibilité, mode jour / nuit, miroir, cloud, redémarrage, mise à l'heure. Il faut l'intégration MQTT dans Home Assistant.</p>
+  m.innerHTML = `
     <div class="note" id="mqst"></div>
     <form id="mqform" onsubmit="return false"><fieldset><legend>Broker MQTT</legend>
       ${row("Entités Home Assistant", "", sw("mq-en", d.enabled))}
@@ -767,7 +805,7 @@ async function pageMqtt() {
     $("#mqst").innerHTML = `<b>${esc(label)}</b>${st.broker ? ` · ${esc(st.broker)}${st.source === "Mosquitto" ? " (application Mosquitto)" : ""}` : ""}<br><span class="muted">${esc(st.message || "")}</span>`;
   };
   showState(d.state);
-  const poll = async () => { if (S.page !== "mqtt") return; try { showState((await api("api/mqtt")).state); } catch (e) { /* ignorer */ } mqttT = setTimeout(poll, 3000); };
+  const poll = async () => { if (tour !== S.tour) return; try { const { state } = await api("api/mqtt"); if (tour !== S.tour) return; showState(state); } catch (e) { /* ignorer */ } mqttT = setTimeout(poll, 3000); };
   mqttT = setTimeout(poll, 3000);
   $("#mqform").addEventListener("click", (ev) => {
     const b = ev.target.closest("button.info"); if (!b) return;
@@ -776,7 +814,7 @@ async function pageMqtt() {
   $("#mq-save").onclick = async () => {
     const body = { enabled: $("#mq-en").checked, host: $("#mq-host").value.trim(), port: $("#mq-port").value, username: $("#mq-user").value.trim(),
       password: $("#mq-pass").value, clear_password: $("#mq-clear")?.checked || false, tls: $("#mq-tls").checked, tls_insecure: $("#mq-ins").checked };
-    try { await api("api/mqtt", { method: "POST", body: JSON.stringify(body) }); toast("Réglages MQTT enregistrés : connexion en cours…"); setTimeout(pageMqtt, 1500); }
+    try { await api("api/mqtt", { method: "POST", body: JSON.stringify(body) }); toast("Réglages MQTT enregistrés : connexion en cours…"); setTimeout(() => { if (tour === S.tour) pageMqtt(); }, 1500); }
     catch (e) { toast(e.message, true); }
   };
 }
@@ -796,23 +834,23 @@ function urlRow(label, url, secret, extra = "") {
 }
 let previewT = null;
 async function pageAccess() {
-  const m = $("#main"), cam = S.cam;
+  const m = $("#main"), cam = S.cam, tour = S.tour;
   clearTimeout(previewT);
-  m.innerHTML = `<h2>Flux et accès</h2><p class="muted">Aperçu en direct, adresses des flux vidéo (RTSP, HTTP, ONVIF) et test de chaque accès.</p>
-    <h3>Aperçu</h3>
+  m.innerHTML = `<div class="carte"><h3>Aperçu</h3>
     <div class="preview"><img id="pv" alt="Image de la caméra"><span class="muted" id="pvmsg">Chargement…</span></div>
-    <div class="bar"><button class="btn" id="pvtoggle">Pause</button><span class="muted">Une image par seconde environ, prise sur la caméra. Pour la vraie vidéo, utilisez les flux ci-dessous.</span></div>
-    <h3>Accès</h3><div id="acc"><p class="muted">Test des accès…</p></div>`;
+    <div class="bar"><button class="btn" id="pvtoggle">Pause</button><span class="muted">Une image par seconde environ, prise sur la caméra. Pour la vraie vidéo, utilisez les flux ci-dessous.</span></div></div>
+    <div id="acc"><p class="muted">Test des accès…</p></div>`;
   // aperçu : une image à la fois, la suivante une seconde après l'arrivée de la précédente
   const img = $("#pv"), msg = $("#pvmsg");
   let running = true;
-  const next = () => { if (S.page !== "access" || S.cam !== cam || !running) return; img.src = `api/${cam.id}/snapshot?t=${Date.now()}`; };
+  const next = () => { if (tour !== S.tour || !running) return; img.src = `api/${cam.id}/snapshot?t=${Date.now()}`; };
   img.onload = () => { msg.hidden = true; img.hidden = false; previewT = setTimeout(next, 1000); };
   img.onerror = () => { msg.hidden = false; img.hidden = true; msg.textContent = "Image indisponible (nouvel essai dans 5 s)."; previewT = setTimeout(next, 5000); };
   $("#pvtoggle").onclick = (ev) => { running = !running; ev.target.textContent = running ? "Pause" : "Reprendre"; if (running) next(); else clearTimeout(previewT); };
   next();
   try {
     const a = await api(`api/${cam.id}/access`);
+    if (tour !== S.tour) return;
     const goBtn = (name, label) => `<button type="button" class="btn small" data-goto="${esc(name)}">${esc(label)}</button>`;
     $("#acc").innerHTML = `
       <fieldset><legend>RTSP : vidéo en direct ${badge(a.rtsp.open)}</legend>
@@ -833,15 +871,15 @@ async function pageAccess() {
     $("#acc").onclick = async (ev) => {
       const c = ev.target.closest("[data-copy]");
       if (c) { try { await copyText(c.dataset.copy); toast("Adresse copiée."); } catch (e) { toast("Copie impossible : sélectionnez l'adresse à la main.", true); } return; }
-      const g = ev.target.closest("[data-goto]"); if (g) go("section", g.dataset.goto);
+      const g = ev.target.closest("[data-goto]"); if (g) ouvrirSection(g.dataset.goto);
     };
-  } catch (e) { $("#acc").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+  } catch (e) { if (tour === S.tour) $("#acc").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
 }
 
 /* ------------------------------------------------------- éditeur JSON */
 function pageRaw() {
   const m = $("#main");
-  m.innerHTML = `<h2>Éditeur JSON</h2><p class="muted">Pour les réglages qui n'ont pas de page : saisissez le nom d'une section du firmware (par exemple <code>Record</code>, <code>Uart.Comm</code>, <code>NetWork.NetEmail</code>), lisez-la, modifiez le JSON, puis enregistrez. L'ancienne valeur est sauvegardée avant chaque écriture.</p>
+  m.innerHTML = `<p class="muted">Pour les réglages qui n'ont pas de page : saisissez le nom d'une section du firmware (par exemple <code>Record</code>, <code>Uart.Comm</code>, <code>NetWork.NetEmail</code>), lisez-la, modifiez le JSON, puis enregistrez. L'ancienne valeur est sauvegardée avant chaque écriture.</p>
     <div class="bar"><input type="text" id="rname" placeholder="Nom de la section" style="min-width:260px"><button class="btn" id="rload">Lire</button><button class="btn primary" id="rsave">Enregistrer sur la caméra</button></div>
     <textarea class="raw" id="rval" spellcheck="false"></textarea>`;
   $("#rload").onclick = async () => {
@@ -855,23 +893,93 @@ function pageRaw() {
   };
 }
 
-/* ------------------------------------------------------------- routage */
-function go(page, name = null) {
-  S.page = page; S.name = name; mark();
-  if (!S.cam) { $("#main").innerHTML = `<h2>Aucune caméra configurée</h2><div class="note">Ajoutez votre caméra dans l'onglet <b>Configuration</b> de l'application : adresse IP, port (34567), utilisateur et mot de passe. Puis redémarrez l'application.</div>`; return; }
-  if (page === "mqtt") { pageMqtt(); return; }
-  if (page === "info") pageInfo(); else if (page === "access") pageAccess(); else if (page === "raw") pageRaw(); else pageSection(name);
+/* --------------------------------------------------------------- aide */
+function pageAide() {
+  const depot = "https://github.com/Marlboro62/xiongmai-camera";
+  const lien = (url, texte, cls = "") => `<a class="btn ${cls}" href="${esc(url)}" target="_blank" rel="noopener">${texte}</a>`;
+  $("#main").innerHTML = `
+    <div class="carte"><h3>Un problème, une idée ?</h3>
+      <p>Indiquez le modèle de la caméra et la version du firmware (page Accueil). <b>Masquez le numéro de série, vos adresses et vos mots de passe</b>, dans le texte comme dans les captures.</p>
+      <div class="bar">${lien(`${depot}/issues/new?template=bug.yml&version=${encodeURIComponent(VERSION)}`, "Signaler un problème", "primary")}${lien(`${depot}/issues/new?template=request.yml`, "Proposer une idée")}</div></div>
+    <div class="carte"><h3>Documentation</h3>
+      <div class="bar">${lien(`${depot}/blob/main/xiongmai_camera/DOCS.md`, "Mode d'emploi")}${lien(`${depot}/blob/main/xiongmai_camera/CHANGELOG.md`, "Nouveautés")}</div></div>`;
 }
-$("#nav").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-page]"); if (b) go(b.dataset.page, b.dataset.name || null); });
-$("#cam").addEventListener("change", (ev) => { S.cam = S.cams.find((c) => c.id === ev.target.value) || null; go(S.page, S.name); });
+
+/* ------------------------------------------------------------- routage */
+const VUES = { info: pageInfo, access: pageAccess, mqtt: pageMqtt, raw: pageRaw, aide: pageAide };
+const pageDe = (id) => PAGES.find((p) => p.id === id);
+function afficher(titre, aide, section, vue) {
+  S.tour += 1; S.page = vue || "section"; S.name = section || null;
+  clearTimeout(previewT); clearTimeout(mqttT);
+  $("#titre-page").innerHTML = `<h1>${esc(titre)}</h1><p>${esc(aide)}${section ? ` · <code>${esc(section)}</code>` : ""}</p>`;
+  dessinerMenus();
+  if (!S.cam && vue !== "mqtt" && vue !== "aide") { $("#main").innerHTML = `<div class="note"><b>Aucune caméra configurée</b><br>Ajoutez votre caméra dans l'onglet <b>Configuration</b> de l'application : adresse IP, port (34567), utilisateur et mot de passe. Puis redémarrez l'application.</div>`; return; }
+  if (vue) VUES[vue](); else pageSection(section);
+}
+function ouvrir(id, { defiler = true } = {}) {
+  const p = pageDe(id) || PAGES[0];
+  PAGE = DERNIERE[p.menu.id] = p;
+  history.replaceState(null, "", `#/${p.id}`);
+  if (defiler) window.scrollTo(0, 0);
+  afficher(p.nom, p.aide, p.section, p.vue);
+}
+/** Section du firmware ouverte par son nom : sa page si elle en a une, sinon un formulaire sans entrée de menu (ONVIF). */
+function ouvrirSection(name) {
+  const p = PAGES.find((x) => x.section === name);
+  if (p) { ouvrir(p.id); return; }
+  window.scrollTo(0, 0);
+  afficher(name, "Réglage propre à ce firmware", name);
+}
+for (const id of ["#nav-pages", "#nav-cote"]) $(id).onclick = (ev) => { const b = ev.target.closest("[data-page]"); if (b) ouvrir(b.dataset.page); };
+$("#nav-haut").onclick = (ev) => {
+  const b = ev.target.closest("[data-menu]"), m = b && MENUS.find((x) => x.id === b.dataset.menu);
+  if (m) ouvrir((DERNIERE[m.id] || m.pages[0]).id);
+};
+$("#nav-mobile").onclick = () => $("#nav-mobile").setAttribute("aria-expanded", String($("#nav-cote").classList.toggle("ouvert")));
+$("#nav-cote").onkeydown = (ev) => { if (ev.key === "Escape" && $("#nav-cote").classList.contains("ouvert")) { $("#nav-mobile").click(); $("#nav-mobile").focus(); } };
+window.addEventListener("hashchange", () => { const p = pageDe(location.hash.replace(/^#\/?/, "")); if (p && p !== PAGE) ouvrir(p.id); });
+$("#cam").addEventListener("change", (ev) => { S.cam = S.cams.find((c) => c.id === ev.target.value) || null; $("#p-etat").hidden = true; ALERTES.accueil = null; ouvrir(PAGE.id, { defiler: false }); surveiller(); });
+
+/* Disposition du menu, propre à ce navigateur : en haut avec des onglets, ou à gauche avec toutes les pages */
+{
+  const b = $("#disposition"), racine = document.documentElement.dataset;
+  const libelle = () => {
+    const gauche = racine.menu === "gauche";
+    b.innerHTML = icone(gauche ? "menu-gauche" : "menu-haut");
+    b.title = `Menu ${gauche ? "à gauche" : "en haut"} (cliquer : ${gauche ? "en haut" : "à gauche"})`;
+    b.setAttribute("aria-label", b.title);
+  };
+  b.onclick = () => { racine.menu = racine.menu === "gauche" ? "haut" : "gauche"; garder("xiongmai_menu", racine.menu); libelle(); };
+  libelle();
+}
+/* Thème : un seul bouton, automatique → sombre → clair (sans recharger : un formulaire en cours est gardé) */
+{
+  const THEMES = { auto: ["auto", "automatique"], sombre: ["lune", "sombre"], clair: ["soleil", "clair"] };
+  const ordre = Object.keys(THEMES), racine = document.documentElement.dataset, t = $("#theme");
+  const auto = () => {
+    let sombre = null;
+    try { sombre = window.parent.document.querySelector("home-assistant")?.hass?.themes?.darkMode; } catch (e) { /* autre origine */ }
+    return (typeof sombre === "boolean" ? sombre : window.matchMedia("(prefers-color-scheme: dark)").matches) ? "sombre" : "clair";
+  };
+  const suivant = () => ordre[(ordre.indexOf(racine.choixTheme) + 1) % ordre.length];
+  const libelle = () => {
+    const [ic, nom] = THEMES[racine.choixTheme] || THEMES.auto;
+    t.innerHTML = icone(ic); t.title = `Thème ${nom} (cliquer : ${THEMES[suivant()][1]})`; t.setAttribute("aria-label", t.title);
+  };
+  t.onclick = () => { const c = suivant(); racine.choixTheme = c; racine.theme = c === "auto" ? auto() : c; garder("xiongmai_theme", c); libelle(); };
+  libelle();
+}
 
 (async () => {
-  nav();
+  $("#m-beta").hidden = !VERSION.includes("-");
+  dessinerMenus();
   try {
     const d = await api("api/cameras");
     S.cams = d.cameras; S.cam = S.cams[0] || null;
     $("#cam").innerHTML = S.cams.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("") || `<option>—</option>`;
   } catch (e) { toast(e.message, true); }
-  go("info");
+  ouvrir(location.hash.replace(/^#\/?/, ""));
+  surveiller();
+  setInterval(() => { if (!document.hidden) surveiller(); }, 30000);
 })();
 })();

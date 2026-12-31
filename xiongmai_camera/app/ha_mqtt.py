@@ -2,7 +2,9 @@
 
 Broker : celui de l'application Mosquitto de Home Assistant (trouvé par le Supervisor), ou celui des options
 mqtt_host / mqtt_port / mqtt_username / mqtt_password (mqtt_tls, mqtt_tls_insecure).
-Sujets : xiongmai_camera/<caméra>/<entité>/state et …/set ; disponibilité xiongmai_camera/status.
+Sujets : xiongmai_camera/<caméra>/<entité>/state et …/set ; disponibilité xiongmai_camera/<caméra>/availability.
+MQTT n'accepte qu'une dernière volonté par connexion : à partir de la deuxième caméra, une petite connexion de plus
+par caméra ne sert qu'à la rendre indisponible si l'application s'arrête brutalement.
 """
 from __future__ import annotations
 
@@ -73,9 +75,11 @@ def supervisor_broker() -> dict[str, Any] | None:
 
 
 class MqttBridge:
-    def __init__(self, cams: dict[str, dict[str, Any]], options: dict[str, Any], set_time: Callable[[], Awaitable[tuple[str, bool]]]) -> None:
-        self.cams, self.options, self.ha_now = cams, options, set_time
+    def __init__(self, cams: dict[str, dict[str, Any]], options: dict[str, Any], set_time: Callable[[], Awaitable[tuple[str, bool]]],
+                 backup: Callable[[str, str, Any], Any] | None = None) -> None:
+        self.cams, self.options, self.ha_now, self.backup = cams, options, set_time, backup
         self.client: MqttClient | None = None
+        self.guards: list[MqttClient] = []  # connexions qui portent la dernière volonté des caméras suivantes
         self.info: dict[str, dict[str, Any]] = {}
         self.discovered: set[str] = set()
         self.wake = asyncio.Event()
@@ -105,10 +109,16 @@ class MqttBridge:
                 for cam_id in self.cams:
                     await self.client.publish(f"{BASE}/{cam_id}/availability", "offline", retain=True)
                 await self.client.publish(STATUS, "offline", retain=True)
-                await self.client.disconnect()
+                for c in (*self.guards, self.client):
+                    await c.disconnect()
             except MqttError:
                 pass
-            await self.client.close()
+            for c in (*self.guards, self.client):
+                await c.close()
+
+    def _connection(self, broker: dict[str, Any], client_id: str, will_topic: str) -> MqttClient:
+        return MqttClient(broker["host"], broker["port"], broker["username"], broker["password"], client_id=client_id,
+                          tls=broker["ssl"], tls_insecure=broker["insecure"], will=(will_topic, "offline"))
 
     async def run(self) -> None:
         if self.options.get("mqtt") is False:
@@ -123,13 +133,14 @@ class MqttBridge:
                 self._status("no_broker", "Aucun broker : installez l'application Mosquitto, ou indiquez l'adresse de votre broker ci-dessous.")
                 return
             self._status("connecting", "Connexion en cours…", broker)
-            self.client = MqttClient(broker["host"], broker["port"], broker["username"], broker["password"],
-                                     client_id="xiongmai_camera", tls=broker["ssl"], tls_insecure=broker["insecure"],
-                                     # dernière volonté : rend les entités indisponibles si l'application s'arrête brutalement
-                                     will=(f"{BASE}/{next(iter(self.cams))}/availability" if len(self.cams) == 1 else STATUS, "offline"))
+            # dernière volonté : rend les entités indisponibles si l'application s'arrête brutalement
+            first, *others = list(self.cams) or [None]
+            self.client = self._connection(broker, BASE, f"{BASE}/{first}/availability" if first else STATUS)
+            self.guards = [self._connection(broker, f"{BASE}_{cam_id}", f"{BASE}/{cam_id}/availability") for cam_id in others]
             self.client.on_message = self.on_message
             try:
-                await self.client.connect()
+                for c in (self.client, *self.guards):
+                    await c.connect()
                 _LOGGER.info("MQTT : connecté à %s:%s", broker["host"], broker["port"])
                 self._status("connected", "Connecté : les entités sont dans Home Assistant (Paramètres › Appareils et services › MQTT).", broker)
                 delay = 5
@@ -137,13 +148,21 @@ class MqttBridge:
                 await self.client.subscribe(f"{BASE}/+/+/set")
                 await self.client.subscribe("homeassistant/status")
                 poller = asyncio.create_task(self.poll_forever())
+                loops = [asyncio.create_task(c.loop()) for c in (self.client, *self.guards)]
                 try:
-                    await self.client.loop()
+                    # une connexion perdue : tout est refermé puis rouvert ensemble
+                    done, _ = await asyncio.wait(loops, return_when=asyncio.FIRST_COMPLETED)
+                    for t in done:
+                        t.result()
                 finally:
-                    poller.cancel()
-            except MqttError as err:
+                    for t in (poller, *loops):
+                        t.cancel()
+                    await asyncio.gather(poller, *loops, return_exceptions=True)
+            except (MqttError, OSError, asyncio.IncompleteReadError) as err:
                 _LOGGER.warning("MQTT : %s (nouvel essai dans %d s)", err, delay)
                 self._status("error", f"{str(err)[:1].upper()}{str(err)[1:]} (nouvel essai dans {delay} s).", broker)
+                for c in (self.client, *self.guards):
+                    await c.close()
             await asyncio.sleep(delay)
             delay = min(delay * 2, 300)
 
@@ -280,9 +299,14 @@ class MqttBridge:
                 new = _hex(code, str(old))
             else:
                 return
+            if new == old:  # déjà à cette valeur : rien à écrire ni à sauvegarder
+                self.wake.set()
+                return
+            if self.backup:  # comme dans la page : l'état actuel est gardé avant d'écrire
+                self.backup(cam_id, sec, conf)
             _set(conf, path, new)
             ret = await client.set_config(sec, conf)
             _LOGGER.info("MQTT : %s, %s = %s (code %s)", cam["name"], name, text, ret)
-        except (DvripError, ValueError, KeyError, IndexError, TypeError) as err:
+        except (DvripError, OSError, ValueError, KeyError, IndexError, TypeError) as err:
             _LOGGER.warning("MQTT : %s, %s : %s", cam["name"], name, err)
         self.wake.set()

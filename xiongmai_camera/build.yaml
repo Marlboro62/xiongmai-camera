@@ -1,4 +1,4 @@
 # Image construite par Home Assistant à l'installation : Alpine et Python, rien d'autre
 build_from:
-  aarch64: alpine:3.20
-  amd64: alpine:3.20
+  aarch64: alpine:3.24
+  amd64: alpine:3.24

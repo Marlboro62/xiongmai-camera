@@ -1,5 +1,20 @@
 # Changements
 
+## 3.0.0-beta.1
+
+Version de test : les menus changent, vos caméras, vos réglages et vos sauvegardes sont gardés.
+
+- **Nouveaux menus**, les mêmes que ceux de Linky TIC 3 : Accueil, Image, Vidéo, Détection, Réseau, Système et Réglages en haut de l'écran, puis les pages du menu ouvert en dessous. Un bouton en haut à droite place le menu à gauche.
+- **Thème clair ou sombre** : automatique (celui de Home Assistant), ou au choix avec le bouton en haut à droite.
+- **État de la caméra** en haut de l'écran, et un point de couleur sur le menu quand la caméra est injoignable ou que MQTT est en erreur.
+- **Téléphone** : menus et réglages adaptés aux petits écrans.
+- **Page Aide** : signaler un problème, proposer une idée, lire le mode d'emploi.
+- Correction : avec **plusieurs caméras**, les entités MQTT restaient affichées comme disponibles après un arrêt brutal de l'application.
+- Correction : un réglage changé **depuis Home Assistant (MQTT)** est maintenant sauvegardé avant d'être écrit, comme dans la page.
+- Correction : deux modifications dans la même seconde ne gardaient qu'une seule sauvegarde.
+- Correction : une réponse trop lente du broker au moment de la connexion pouvait arrêter MQTT jusqu'au redémarrage de l'application.
+- Image de base mise à jour : Alpine 3.24 (la 3.20 n'est plus maintenue).
+
 ## 0.1.1
 
 - Nouveau logo et nouvelle icône, signature « par Marlboro62 » dans l'en-tête de la page (lien vers le dépôt).

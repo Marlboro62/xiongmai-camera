@@ -36,9 +36,9 @@
 
 Ces caméras se règlent d'habitude avec l'interface « NetSurveillance WEB », qui exige un ActiveX et Internet Explorer, de plus en plus difficile à installer sur les Windows récents, ou avec le logiciel CMS. Cette application parle directement à la caméra avec son propre protocole (DVRIP, port 34567) et affiche ses réglages en français.
 
-| Infos et actions | Réglages avec info-bulles | Zones de détection |
+| Accueil | Réglages avec info-bulles | Zones de détection |
 | --- | --- | --- |
-| <img src="https://raw.githubusercontent.com/Marlboro62/xiongmai-camera/main/images/infos.png" alt="Infos et actions" width="300"> | <img src="https://raw.githubusercontent.com/Marlboro62/xiongmai-camera/main/images/image.png" alt="Réglages de l'image avec info-bulle" width="300"> | <img src="https://raw.githubusercontent.com/Marlboro62/xiongmai-camera/main/images/detection.png" alt="Zones de détection sur l'image" width="300"> |
+| <img src="https://raw.githubusercontent.com/Marlboro62/xiongmai-camera/main/images/infos.png" alt="Accueil" width="300"> | <img src="https://raw.githubusercontent.com/Marlboro62/xiongmai-camera/main/images/image.png" alt="Réglages de l'image avec info-bulle" width="300"> | <img src="https://raw.githubusercontent.com/Marlboro62/xiongmai-camera/main/images/detection.png" alt="Zones de détection sur l'image" width="300"> |
 
 | Flux et accès | Entités Home Assistant (MQTT) |
 | --- | --- |
@@ -56,6 +56,7 @@ Ces caméras se règlent d'habitude avec l'interface « NetSurveillance WEB », 
 - **Système** : langue, format de date, **heure d'été comme NetSurveillance** (« le dernier dimanche de mars à 2 h ») ; **mise à l'heure** sur celle de Home Assistant ; **redémarrage**.
 - **Flux et accès** : aperçu en direct, adresses **RTSP** prêtes à copier, test **ONVIF** et **HTTP**.
 - **Entités Home Assistant par MQTT** : détection, sensibilité, mode jour / nuit, miroir, cloud, redémarrage, mise à l'heure, connexion, temps de fonctionnement, pour les tableaux de bord et les automatisations. Broker réglé dans la page de l'application, ou application Mosquitto trouvée toute seule.
+- **Menus en haut ou à gauche**, **thème clair ou sombre**, page adaptée au téléphone, état de la caméra toujours visible.
 - **Sauvegarde automatique** de chaque section avant de l'écrire, retour en arrière en deux clics, **export** de toute la configuration ; **relecture** après chaque écriture pour signaler une valeur ignorée par la caméra.
 - **Éditeur JSON** pour tout le reste, et **plusieurs caméras**.
 
@@ -75,20 +76,20 @@ La page est accessible seulement depuis Home Assistant (barre latérale), par un
        password: ""
    ```
 4. Démarrez l'application, puis ouvrez **Caméra XiongMai** dans la barre latérale.
-5. Facultatif : **Home Assistant › Entités (MQTT)** pour créer l'appareil dans Home Assistant, et **Flux et accès** pour la vidéo (intégration ONVIF ou caméra générique).
+5. Facultatif : **Réglages › Entités (MQTT)** pour créer l'appareil dans Home Assistant, et **Vidéo › Flux et accès** pour la vidéo (intégration ONVIF ou caméra générique).
 
 Détails : [documentation](xiongmai_camera/DOCS.md).
 
 ## Prudence
 
-- Commencez par **Infos et actions › Exporter toute la configuration** pour garder une copie de vos réglages.
+- Commencez par **Accueil › Exporter toute la configuration** pour garder une copie de vos réglages.
 - Les réglages **Réseau** (adresse, ports, DHCP) peuvent rendre la caméra injoignable s'ils sont faux : la page demande une confirmation.
 - La **mise à jour du firmware** n'est volontairement pas proposée : c'est la seule opération qui peut rendre une caméra inutilisable.
-- Les firmwares XiongMai diffèrent d'un modèle à l'autre : un réglage absent de votre caméra affiche « Lecture impossible ». Testé avec une caméra au firmware V4.02 (NetSurveillance WEB, 2017) ; vos retours sur d'autres modèles sont les bienvenus. Le bouton **Infos et actions › Lister les réglages sans nom français** donne la liste des réglages à traduire pour votre modèle.
+- Les firmwares XiongMai diffèrent d'un modèle à l'autre : un réglage absent de votre caméra affiche « Lecture impossible ». Testé avec une caméra au firmware V4.02 (NetSurveillance WEB, 2017) ; vos retours sur d'autres modèles sont les bienvenus. Le bouton **Accueil › Lister les réglages sans nom français** donne la liste des réglages à traduire pour votre modèle.
 
 ## Signaler un problème
 
-Ouvrez une [issue GitHub](https://github.com/Marlboro62/xiongmai-camera/issues), avec le modèle de la caméra, la version du firmware (page **Infos et actions**) et le journal de l'application. **Masquez le numéro de série et vos adresses.**
+Ouvrez une [issue GitHub](https://github.com/Marlboro62/xiongmai-camera/issues), avec le modèle de la caméra, la version du firmware (page **Accueil**) et le journal de l'application. **Masquez le numéro de série et vos adresses.**
 
 ## Licence
 

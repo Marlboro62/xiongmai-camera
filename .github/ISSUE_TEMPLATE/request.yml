@@ -7,11 +7,11 @@ body:
     attributes:
       value: |
         Merci pour votre idée !
-        ⚠️ **Masquez vos informations personnelles** (adresse, ville, numéro de PDL, adresses IP, mots de passe, jetons) dans le texte et les captures.
+        ⚠️ **Masquez vos informations personnelles** (adresse, ville, numéro de série, adresses IP, mots de passe, jetons) dans le texte et les captures.
   - type: input
     id: element
     attributes:
-      label: Carte ou partie concernée
+      label: Partie concernée
       placeholder: "ex. : réglage de l'encodage"
     validations:
       required: true
@@ -31,4 +31,4 @@ body:
     id: exemple
     attributes:
       label: Exemple ou capture
-      description: Une capture, un croquis ou une carte qui fait déjà ce que vous imaginez.
+      description: Une capture, un croquis ou un outil qui fait déjà ce que vous imaginez.

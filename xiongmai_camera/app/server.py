@@ -16,7 +16,7 @@ import re
 import time
 import unicodedata
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any, Awaitable, Callable
@@ -25,7 +25,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 from dvrip import DvripClient, DvripError, sofia_hash
 from ha_mqtt import MqttBridge
 
-VERSION = "0.1.1"
+VERSION = "3.0.0-beta.1"
 DATA = Path(os.environ.get("XM_DATA", "/data"))
 STATIC = Path(__file__).parent / "static"
 INGRESS_IP = "172.30.32.2"
@@ -228,11 +228,26 @@ def backup_dir(cam: str, name: str) -> Path:
 def save_backup(cam: str, name: str, value: Any) -> str:
     folder = backup_dir(cam, name)
     folder.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    now = datetime.now()
+    while (folder / f"{now:%Y-%m-%d_%H-%M-%S}.json").exists():  # deux écritures dans la même seconde : garder les deux
+        now += timedelta(seconds=1)
+    stamp = f"{now:%Y-%m-%d_%H-%M-%S}"
     (folder / f"{stamp}.json").write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding="utf-8")
     for old in sorted(folder.glob("*.json"))[:-KEEP_BACKUPS]:
         old.unlink(missing_ok=True)
     return stamp
+
+
+def save_backup_once(cam: str, name: str, value: Any) -> None:
+    """Sauvegarde d'une commande MQTT, sauf si le même état est déjà gardé : une automatisation qui bascule
+    un réglage tous les jours ne doit pas chasser les anciennes sauvegardes."""
+    for f in backup_dir(cam, name).glob("*.json"):
+        try:
+            if json.loads(f.read_text(encoding="utf-8")) == value:
+                return
+        except ValueError:
+            continue
+    save_backup(cam, name, value)
 
 
 def list_backups(cam: str, name: str) -> list[str]:
@@ -453,7 +468,7 @@ class App:
         return out
 
     def start_bridge(self) -> None:
-        self.bridge = MqttBridge(self.cams.items, self.mqtt_settings(), ha_now)
+        self.bridge = MqttBridge(self.cams.items, self.mqtt_settings(), ha_now, save_backup_once)
         self.bridge_task = asyncio.create_task(self.bridge.run())
 
     async def restart_bridge(self) -> None:
