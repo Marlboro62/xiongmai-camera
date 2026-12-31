@@ -1,5 +1,9 @@
 # Changements
 
+## 3.0.0-beta.2
+
+- Correction des alignements : les titres sont dans les cartes et non plus à cheval sur leur bordure ; textes, adresses, boutons et champs partent du même bord sur toutes les pages.
+
 ## 3.0.0-beta.1
 
 Version de test : les menus changent, vos caméras, vos réglages et vos sauvegardes sont gardés.
